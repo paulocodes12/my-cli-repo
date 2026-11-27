@@ -28,6 +28,21 @@ public class Student extends User {
         this.yearLevel = yearLevel;
     }
 
+    public static String generateStudentNumber() {
+        String sql = "SELECT COALESCE(MAX(student_id), 0) + 1 FROM students";
+        try (Connection conn = DBConnection.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+
+            if (rs.next()) {
+                return String.format("2026-%04d", rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            System.out.println("Generate student number error: " + e.getMessage());
+        }
+        return "2026-0001";
+    }
+
     // Used when creating a new student (delegates to the main constructor with studentID = 0)
     public Student(int userID, String studentNumber, String name, String address, int yearLevel) {
         this(0, userID, studentNumber, name, address, yearLevel);

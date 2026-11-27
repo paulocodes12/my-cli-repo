@@ -44,6 +44,7 @@ public class DashboardFrame extends JFrame {
         add(body, BorderLayout.CENTER);
 
         loadStudents(Student.viewStudent());
+        studentNumberField.setText(Student.generateStudentNumber());
     }
 
     private JPanel buildHeader() {
@@ -106,6 +107,14 @@ public class DashboardFrame extends JFrame {
     private JPanel buildTablePanel() {
         JPanel panel = cardPanel();
         panel.setLayout(new BorderLayout(0, 12));
+
+        studentTable.setRowHeight(28);
+        studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
+        studentTable.getTableHeader().setBackground(LoginFrame.NAVY);
+        studentTable.getTableHeader().setForeground(Color.WHITE);
+        studentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        hideIdColumn(studentTable); // <-- Add this line
 
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
         JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
@@ -203,7 +212,7 @@ public class DashboardFrame extends JFrame {
 
     private void clearForm() {
         selectedStudentID = -1;
-        studentNumberField.setText("");
+        studentNumberField.setText(Student.generateStudentNumber());
         nameField.setText("");
         addressField.setText("");
         yearLevelBox.setSelectedIndex(0);
@@ -252,5 +261,11 @@ public class DashboardFrame extends JFrame {
 
     private void msg(String text) {
         JOptionPane.showMessageDialog(this, text);
+    }
+
+    private void hideIdColumn(JTable table) {
+        table.getColumnModel().getColumn(0).setMinWidth(0);
+        table.getColumnModel().getColumn(0).setMaxWidth(0);
+        table.getColumnModel().getColumn(0).setPreferredWidth(0);
     }
 }
