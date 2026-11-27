@@ -38,6 +38,7 @@ public class LoginFrame extends JFrame {
 
         JLabel title = new JLabel("<html><div style='text-align:center'>Student Enrollment<br>Management System</div></html>");
         title.setFont(new Font("SansSerif", Font.BOLD, 26));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
         title.setForeground(Color.WHITE);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 

@@ -1,21 +1,16 @@
 package model;
 
 import dao.DBConnection;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class User {
 
-    // Encapsulation: all attributes are private
     private int userID;
     private String username;
     private String password;
     private String role;
 
-    public User() {
-    }
+    public User() {}
 
     public User(int userID, String username, String password, String role) {
         this.userID = userID;
@@ -24,7 +19,7 @@ public class User {
         this.role = role;
     }
 
-    // Checks the users table. Returns true and fills this object if correct.
+    // UML: +login()
     public boolean login(String username, String password) {
         String sql = "SELECT user_id, username, password, role FROM users WHERE username = ? AND password = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -48,6 +43,7 @@ public class User {
         return false;
     }
 
+    // UML: +logout()
     public void logout() {
         this.userID = 0;
         this.username = null;
@@ -55,12 +51,10 @@ public class User {
         this.role = null;
     }
 
-    // True if this user is the administrator (accepts either role spelling)
     public boolean isAdmin() {
         return "Administrator".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role);
     }
 
-    // Getters and setters
     public int getUserID() { return userID; }
     public void setUserID(int userID) { this.userID = userID; }
 

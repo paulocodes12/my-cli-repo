@@ -1,18 +1,12 @@
 package model;
 
 import dao.DBConnection;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class Student extends User {
 
-    // Record states stored in students.status (archive instead of delete)
     private static final String ACTIVE = "ACTIVE";
     private static final String ARCHIVED = "ARCHIVED";
 
@@ -22,8 +16,7 @@ public class Student extends User {
     private String address;
     private int yearLevel;
 
-    public Student() {
-    }
+    public Student() {}
 
     // Used when loading an existing student from the database
     public Student(int studentID, int userID, String studentNumber, String name, String address, int yearLevel) {
@@ -35,125 +28,90 @@ public class Student extends User {
         this.yearLevel = yearLevel;
     }
 
-    // Used when creating a new student (no studentID yet)
+    // Used when creating a new student (delegates to the main constructor with studentID = 0)
     public Student(int userID, String studentNumber, String name, String address, int yearLevel) {
-        setUserID(userID);
-        this.studentNumber = studentNumber;
-        this.name = name;
-        this.address = address;
-        this.yearLevel = yearLevel;
+        this(0, userID, studentNumber, name, address, yearLevel);
     }
 
-    // UML: addStudent()
+    // UML: +addStudent()
     public boolean addStudent() {
-        String sql = "INSERT INTO students (user_id, student_number, name, address, year_level, status) VALUES (?, ?, ?, ?, ?, ?)";
+        Integer uid = getUserID() > 0 ? getUserID() : null;
+        return runUpdate(
+            "INSERT INTO students (user_id, student_number, name, address, year_level, status) VALUES (?, ?, ?, ?, ?, ?)",
+            uid, studentNumber, name, address, yearLevel, ACTIVE
+        );
+    }
+
+    // UML: +viewStudent()
+    public static List<Student> viewStudent() {
+        return fetchStudents(
+            "SELECT student_id, user_id, student_number, name, address, year_level " +
+            "FROM students WHERE status <> ? ORDER BY student_id ASC",
+            ARCHIVED
+        );
+    }
+
+    // Search by student number, name, or address
+    public static List<Student> searchStudents(String keyword) {
+        String pattern = "%" + keyword + "%";
+        return fetchStudents(
+            "SELECT student_id, user_id, student_number, name, address, year_level FROM students " +
+            "WHERE status <> ? AND (student_number LIKE ? OR name LIKE ? OR address LIKE ?) ORDER BY student_id ASC",
+            ARCHIVED, pattern, pattern, pattern
+        );
+    }
+
+    // UML: +updateStudent()
+    public boolean updateStudent() {
+        return runUpdate(
+            "UPDATE students SET student_number = ?, name = ?, address = ?, year_level = ? WHERE student_id = ?",
+            studentNumber, name, address, yearLevel, studentID
+        );
+    }
+
+    // Proposal 7.1: archive instead of delete
+    public static boolean archiveStudent(int studentID) {
+        return runUpdate("UPDATE students SET status = ? WHERE student_id = ?", ARCHIVED, studentID);
+    }
+
+    private static boolean runUpdate(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            if (getUserID() > 0) {
-                ps.setInt(1, getUserID());
-            } else {
-                ps.setNull(1, Types.INTEGER);
+            for (int i = 0; i < params.length; i++) {
+                ps.setObject(i + 1, params[i]);
             }
-            ps.setString(2, this.studentNumber);
-            ps.setString(3, this.name);
-            ps.setString(4, this.address);
-            ps.setInt(5, this.yearLevel);
-            ps.setString(6, ACTIVE);
-
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Add student error: " + e.getMessage());
+            System.out.println("Student SQL error: " + e.getMessage());
             return false;
         }
     }
 
-    // UML: viewStudent() - all students that are not archived
-    public static List<Student> viewStudent() {
+    private static List<Student> fetchStudents(String sql, Object... params) {
         List<Student> list = new ArrayList<>();
-        String sql = "SELECT student_id, user_id, student_number, name, address, year_level FROM students " +
-                     "WHERE status <> 'ARCHIVED' ORDER BY student_id ASC";
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            while (rs.next()) {
-                list.add(fromRow(rs));
+            for (int i = 0; i < params.length; i++) {
+                ps.setObject(i + 1, params[i]);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Student(
+                        rs.getInt("student_id"),
+                        rs.getInt("user_id"),
+                        rs.getString("student_number"),
+                        rs.getString("name"),
+                        rs.getString("address"),
+                        rs.getInt("year_level")
+                    ));
+                }
             }
         } catch (SQLException e) {
             System.out.println("Fetch students error: " + e.getMessage());
         }
         return list;
-    }
-
-    // Search by student number, name or address (archived students are hidden)
-    public static List<Student> searchStudents(String keyword) {
-        List<Student> list = new ArrayList<>();
-        String sql = "SELECT student_id, user_id, student_number, name, address, year_level FROM students " +
-                     "WHERE status <> 'ARCHIVED' AND (student_number LIKE ? OR name LIKE ? OR address LIKE ?) " +
-                     "ORDER BY student_id ASC";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            String pattern = "%" + keyword + "%";
-            ps.setString(1, pattern);
-            ps.setString(2, pattern);
-            ps.setString(3, pattern);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(fromRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println("Search students error: " + e.getMessage());
-        }
-        return list;
-    }
-
-    // UML: updateStudent()
-    public boolean updateStudent() {
-        String sql = "UPDATE students SET student_number = ?, name = ?, address = ?, year_level = ? WHERE student_id = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, this.studentNumber);
-            ps.setString(2, this.name);
-            ps.setString(3, this.address);
-            ps.setInt(4, this.yearLevel);
-            ps.setInt(5, this.studentID);
-
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.out.println("Update student error: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // Proposal 7.1: archive instead of delete. The row stays in the database.
-    public static boolean archiveStudent(int studentID) {
-        String sql = "UPDATE students SET status = 'ARCHIVED' WHERE student_id = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setInt(1, studentID);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.out.println("Archive student error: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // Builds a Student from one row of the result set
-    private static Student fromRow(ResultSet rs) throws SQLException {
-        return new Student(
-                rs.getInt("student_id"),
-                rs.getInt("user_id"),
-                rs.getString("student_number"),
-                rs.getString("name"),
-                rs.getString("address"),
-                rs.getInt("year_level")
-        );
     }
 
     public int getStudentID() { return studentID; }

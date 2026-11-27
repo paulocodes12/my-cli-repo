@@ -13,16 +13,18 @@ import model.User;
 public class DashboardFrame extends JFrame {
 
     private final User currentUser;
-
-    private JTextField studentNumberField;
-    private JTextField nameField;
-    private JTextField addressField;
-    private JComboBox<Integer> yearLevelBox;
-    private JTextField searchField;
-
-    private JTable studentTable;
-    private DefaultTableModel tableModel;
     private int selectedStudentID = -1;
+
+    private JTextField studentNumberField = new JTextField();
+    private JTextField nameField = new JTextField();
+    private JTextField addressField = new JTextField();
+    private JComboBox<Integer> yearLevelBox = new JComboBox<>(new Integer[]{1, 2, 3, 4});
+    private JTextField searchField = new JTextField();
+
+    private DefaultTableModel tableModel = new DefaultTableModel(new String[]{"ID", "Student Number", "Name", "Address", "Year"}, 0) {
+        @Override public boolean isCellEditable(int r, int c) { return false; }
+    };
+    private JTable studentTable = new JTable(tableModel);
 
     public DashboardFrame(User user) {
         this.currentUser = user;
@@ -31,10 +33,15 @@ public class DashboardFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1020, 620);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+
+        JPanel body = new JPanel(new BorderLayout(16, 16));
+        body.setBackground(LoginFrame.LIGHT);
+        body.setBorder(new EmptyBorder(18, 20, 18, 20));
+        body.add(buildFormPanel(), BorderLayout.WEST);
+        body.add(buildTablePanel(), BorderLayout.CENTER);
 
         add(buildHeader(), BorderLayout.NORTH);
-        add(buildMainContent(), BorderLayout.CENTER);
+        add(body, BorderLayout.CENTER);
 
         loadStudents(Student.viewStudent());
     }
@@ -48,269 +55,149 @@ public class DashboardFrame extends JFrame {
         title.setFont(new Font("SansSerif", Font.BOLD, 19));
         title.setForeground(Color.WHITE);
 
-        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        rightBox.setOpaque(false);
-
         JLabel userLabel = new JLabel("Logged in: " + currentUser.getUsername() + " (" + currentUser.getRole() + ")");
         userLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         userLabel.setForeground(new Color(200, 215, 245));
 
-        JButton logoutBtn = new JButton("Logout");
-        logoutBtn.setBackground(new Color(210, 55, 55));
-        logoutBtn.setForeground(Color.WHITE);
-        logoutBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
-        logoutBtn.setOpaque(true);
-        logoutBtn.setBorderPainted(false);
-        logoutBtn.setFocusPainted(false);
-        logoutBtn.addActionListener(e -> {
+        JButton logoutBtn = makeBtn("Logout", new Color(210, 55, 55), 12, () -> {
             currentUser.logout();
             dispose();
             new LoginFrame().setVisible(true);
         });
 
-        rightBox.add(userLabel);
-        rightBox.add(logoutBtn);
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        right.setOpaque(false);
+        right.add(userLabel);
+        right.add(logoutBtn);
 
         header.add(title, BorderLayout.WEST);
-        header.add(rightBox, BorderLayout.EAST);
+        header.add(right, BorderLayout.EAST);
         return header;
     }
 
-    private JPanel buildMainContent() {
-        JPanel container = new JPanel(new BorderLayout(16, 16));
-        container.setBackground(LoginFrame.LIGHT);
-        container.setBorder(new EmptyBorder(18, 20, 18, 20));
-
-        container.add(buildFormPanel(), BorderLayout.WEST);
-        container.add(buildTablePanel(), BorderLayout.CENTER);
-        return container;
-    }
-
     private JPanel buildFormPanel() {
-        JPanel formPanel = new JPanel();
-        formPanel.setBackground(Color.WHITE);
-        formPanel.setPreferredSize(new Dimension(310, 0));
-        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
-        formPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
+        JPanel form = cardPanel();
+        form.setPreferredSize(new Dimension(310, 0));
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
-        JLabel formTitle = new JLabel("Student Information");
-        formTitle.setFont(new Font("SansSerif", Font.BOLD, 17));
-        formTitle.setForeground(LoginFrame.NAVY);
-        formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel title = new JLabel("Student Information");
+        title.setFont(new Font("SansSerif", Font.BOLD, 17));
+        title.setForeground(LoginFrame.NAVY);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        studentNumberField = new JTextField();
-        nameField = new JTextField();
-        addressField = new JTextField();
-        yearLevelBox = new JComboBox<>(new Integer[]{1, 2, 3, 4});
+        form.add(title);
+        form.add(Box.createVerticalStrut(16));
+        addField(form, "Student Number", studentNumberField);
+        addField(form, "Full Name", nameField);
+        addField(form, "Address", addressField);
+        addField(form, "Year Level", yearLevelBox);
+        form.add(Box.createVerticalStrut(10));
 
-        styleInput(studentNumberField);
-        styleInput(nameField);
-        styleInput(addressField);
-        styleInput(yearLevelBox);
-
-        JButton addBtn = makeActionButton("Add Student", LoginFrame.BLUE);
-        addBtn.addActionListener(e -> handleAdd());
-
-        JButton updateBtn = makeActionButton("Update Selected", new Color(34, 139, 84));
-        updateBtn.addActionListener(e -> handleUpdate());
-
-        JButton archiveBtn = makeActionButton("Archive Selected", new Color(200, 50, 50));
-        archiveBtn.addActionListener(e -> handleArchive());
-
-        JButton clearBtn = makeActionButton("Clear Form", new Color(110, 118, 130));
-        clearBtn.addActionListener(e -> clearForm());
-
-        formPanel.add(formTitle);
-        formPanel.add(Box.createVerticalStrut(16));
-        formPanel.add(makeLabel("Student Number"));
-        formPanel.add(studentNumberField);
-        formPanel.add(Box.createVerticalStrut(10));
-        formPanel.add(makeLabel("Full Name"));
-        formPanel.add(nameField);
-        formPanel.add(Box.createVerticalStrut(10));
-        formPanel.add(makeLabel("Address"));
-        formPanel.add(addressField);
-        formPanel.add(Box.createVerticalStrut(10));
-        formPanel.add(makeLabel("Year Level"));
-        formPanel.add(yearLevelBox);
-        formPanel.add(Box.createVerticalStrut(10));
-        formPanel.add(Box.createVerticalStrut(10));
-        formPanel.add(addBtn);
-        formPanel.add(Box.createVerticalStrut(8));
-        formPanel.add(updateBtn);
-        if (currentUser.isAdmin()) {                 // only the admin sees Archive
-            formPanel.add(Box.createVerticalStrut(8));
-            formPanel.add(archiveBtn);
+        addFullBtn(form, "Add Student", LoginFrame.BLUE, () -> saveStudent(false));
+        addFullBtn(form, "Update Selected", new Color(34, 139, 84), () -> saveStudent(true));
+        if (currentUser.isAdmin()) {
+            addFullBtn(form, "Archive Selected", new Color(200, 50, 50), this::handleArchive);
         }
-        formPanel.add(Box.createVerticalStrut(8));
-        formPanel.add(clearBtn);
+        addFullBtn(form, "Clear Form", new Color(110, 118, 130), this::clearForm);
 
-        return formPanel;
+        return form;
     }
 
     private JPanel buildTablePanel() {
-        JPanel tablePanel = new JPanel(new BorderLayout(0, 12));
-        tablePanel.setBackground(Color.WHITE);
-        tablePanel.setBorder(new EmptyBorder(20, 20, 20, 20));
+        JPanel panel = cardPanel();
+        panel.setLayout(new BorderLayout(0, 12));
 
-        // Top search bar
-        JPanel topBar = new JPanel(new BorderLayout(8, 0));
-        topBar.setBackground(Color.WHITE);
-
-        searchField = new JTextField();
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        searchField.setPreferredSize(new Dimension(0, 34));
-
-        JButton searchBtn = new JButton("Search");
-        searchBtn.setBackground(LoginFrame.BLUE);
-        searchBtn.setForeground(Color.WHITE);
-        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 13));
-        searchBtn.setOpaque(true);
-        searchBtn.setBorderPainted(false);
-        searchBtn.addActionListener(e -> {
-            String keyword = searchField.getText().trim();
-            if (keyword.isEmpty()) {
-                loadStudents(Student.viewStudent());
-            } else {
-                loadStudents(Student.searchStudents(keyword));
-            }
+        JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
+            String kw = searchField.getText().trim();
+            loadStudents(kw.isEmpty() ? Student.viewStudent() : Student.searchStudents(kw));
         });
-
-        JButton refreshBtn = new JButton("Reset");
-        refreshBtn.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        refreshBtn.addActionListener(e -> {
+        JButton resetBtn = makeBtn("Reset", new Color(110, 118, 130), 13, () -> {
             searchField.setText("");
             loadStudents(Student.viewStudent());
         });
 
-        JPanel btnGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        btnGroup.setBackground(Color.WHITE);
-        btnGroup.add(searchBtn);
-        btnGroup.add(refreshBtn);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        actions.setBackground(Color.WHITE);
+        actions.add(searchBtn);
+        actions.add(resetBtn);
 
+        JPanel topBar = new JPanel(new BorderLayout(8, 0));
+        topBar.setBackground(Color.WHITE);
         topBar.add(new JLabel("Search Student: "), BorderLayout.WEST);
         topBar.add(searchField, BorderLayout.CENTER);
-        topBar.add(btnGroup, BorderLayout.EAST);
+        topBar.add(actions, BorderLayout.EAST);
 
-        // Table
-        String[] columns = {"ID", "Student Number", "Name", "Address", "Year"};
-        tableModel = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        studentTable = new JTable(tableModel);
         studentTable.setRowHeight(28);
         studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
         studentTable.getTableHeader().setBackground(LoginFrame.NAVY);
         studentTable.getTableHeader().setForeground(Color.WHITE);
         studentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
         studentTable.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int row = studentTable.getSelectedRow();
-                if (row >= 0) {
-                    selectedStudentID = (int) tableModel.getValueAt(row, 0);
-                    studentNumberField.setText(tableModel.getValueAt(row, 1).toString());
-                    nameField.setText(tableModel.getValueAt(row, 2).toString());
-                    addressField.setText(tableModel.getValueAt(row, 3) != null ? tableModel.getValueAt(row, 3).toString() : "");
-                    yearLevelBox.setSelectedItem(tableModel.getValueAt(row, 4));
-                }
-            }
+            @Override public void mouseClicked(MouseEvent e) { fillFormFromSelectedRow(); }
         });
 
-        tablePanel.add(topBar, BorderLayout.NORTH);
-        tablePanel.add(new JScrollPane(studentTable), BorderLayout.CENTER);
-        return tablePanel;
+        panel.add(topBar, BorderLayout.NORTH);
+        panel.add(new JScrollPane(studentTable), BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void fillFormFromSelectedRow() {
+        int row = studentTable.getSelectedRow();
+        if (row < 0) return;
+        selectedStudentID = (int) tableModel.getValueAt(row, 0);
+        studentNumberField.setText(tableModel.getValueAt(row, 1).toString());
+        nameField.setText(tableModel.getValueAt(row, 2).toString());
+        addressField.setText(String.valueOf(tableModel.getValueAt(row, 3)));
+        yearLevelBox.setSelectedItem(tableModel.getValueAt(row, 4));
     }
 
     private void loadStudents(List<Student> students) {
         tableModel.setRowCount(0);
         for (Student s : students) {
-            tableModel.addRow(new Object[]{
-                    s.getStudentID(),
-                    s.getStudentNumber(),
-                    s.getName(),
-                    s.getAddress(),
-                    s.getYearLevel()
-            });
+            tableModel.addRow(new Object[]{s.getStudentID(), s.getStudentNumber(), s.getName(), s.getAddress(), s.getYearLevel()});
         }
     }
 
-    private void handleAdd() {
+    private void saveStudent(boolean isUpdate) {
+        if (isUpdate && selectedStudentID == -1) {
+            msg("Select a student row from the table first.");
+            return;
+        }
         String studNum = studentNumberField.getText().trim();
         String name = nameField.getText().trim();
         String address = addressField.getText().trim();
         int year = (Integer) yearLevelBox.getSelectedItem();
 
         if (studNum.isEmpty() || name.isEmpty() || address.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in Student Number, Name, and Address.", "Validation", JOptionPane.WARNING_MESSAGE);
+            msg("Please fill in Student Number, Name, and Address.");
             return;
         }
 
-        Student student = new Student(0, studNum, name, address, year);
-        if (student.addStudent()) {
-            JOptionPane.showMessageDialog(this, "Student enrolled successfully!");
+        Student student = new Student(isUpdate ? selectedStudentID : 0, 0, studNum, name, address, year);
+        if (isUpdate ? student.updateStudent() : student.addStudent()) {
+            msg(isUpdate ? "Student updated successfully!" : "Student enrolled successfully!");
             clearForm();
             loadStudents(Student.viewStudent());
         } else {
-            JOptionPane.showMessageDialog(this, "Failed to add student. Check if Student Number already exists.", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void handleUpdate() {
-        if (selectedStudentID == -1) {
-            JOptionPane.showMessageDialog(this, "Select a student row from the table first.", "Selection Required", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        String studNum = studentNumberField.getText().trim();
-        String name = nameField.getText().trim();
-        String address = addressField.getText().trim();
-        int year = (Integer) yearLevelBox.getSelectedItem();
-
-        if (studNum.isEmpty() || name.isEmpty() || address.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "All fields are required.", "Validation", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        Student student = new Student(selectedStudentID, 0, studNum, name, address, year);
-        if (student.updateStudent()) {
-            JOptionPane.showMessageDialog(this, "Student updated successfully!");
-            clearForm();
-            loadStudents(Student.viewStudent());
-        } else {
-            JOptionPane.showMessageDialog(this, "Failed to update student.", "Error", JOptionPane.ERROR_MESSAGE);
+            msg("Failed to save student. Check if Student Number already exists.");
         }
     }
 
     private void handleArchive() {
         if (selectedStudentID == -1) {
-            JOptionPane.showMessageDialog(this, "Select a student row from the table first.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            msg("Select a student row from the table first.");
             return;
         }
-
-        if (!currentUser.isAdmin()) {
-            JOptionPane.showMessageDialog(this, "Only the Administrator can archive records.");
-            return;
-        }
-
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Archive this student record? It will be hidden from the list but kept in the database.",
+                "Archive this student record? It will be hidden from the list.",
                 "Confirm Archive", JOptionPane.YES_NO_OPTION);
 
-        if (confirm == JOptionPane.YES_OPTION) {
-            if (Student.archiveStudent(selectedStudentID)) {
-                JOptionPane.showMessageDialog(this, "Student archived.");
-                clearForm();
-                loadStudents(Student.viewStudent());
-            } else {
-                JOptionPane.showMessageDialog(this, "Failed to archive student.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
+        if (confirm == JOptionPane.YES_OPTION && Student.archiveStudent(selectedStudentID)) {
+            msg("Student archived.");
+            clearForm();
+            loadStudents(Student.viewStudent());
         }
     }
 
@@ -323,29 +210,47 @@ public class DashboardFrame extends JFrame {
         studentTable.clearSelection();
     }
 
-    private JLabel makeLabel(String text) {
+    // --- Helpers ---
+    private JPanel cardPanel() {
+        JPanel p = new JPanel();
+        p.setBackground(Color.WHITE);
+        p.setBorder(new EmptyBorder(20, 20, 20, 20));
+        return p;
+    }
+
+    private void addField(JPanel panel, String text, JComponent input) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 12));
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return label;
+        input.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        input.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+        panel.add(input);
+        panel.add(Box.createVerticalStrut(10));
     }
 
-    private void styleInput(JComponent comp) {
-        comp.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        comp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        comp.setAlignmentX(Component.LEFT_ALIGNMENT);
-    }
-
-    private JButton makeActionButton(String text, Color bg) {
+    private JButton makeBtn(String text, Color bg, int size, Runnable action) {
         JButton btn = new JButton(text);
         btn.setBackground(bg);
         btn.setForeground(Color.WHITE);
-        btn.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btn.setFont(new Font("SansSerif", Font.BOLD, size));
         btn.setOpaque(true);
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
+        btn.addActionListener(e -> action.run());
+        return btn;
+    }
+
+    private void addFullBtn(JPanel panel, String text, Color bg, Runnable action) {
+        JButton btn = makeBtn(text, bg, 13, action);
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        return btn;
+        panel.add(btn);
+        panel.add(Box.createVerticalStrut(8));
+    }
+
+    private void msg(String text) {
+        JOptionPane.showMessageDialog(this, text);
     }
 }
