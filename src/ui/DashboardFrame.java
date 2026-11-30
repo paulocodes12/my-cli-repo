@@ -48,9 +48,18 @@ public class DashboardFrame extends JFrame {
         body.add(buildFormPanel(), BorderLayout.WEST);
         body.add(buildTablePanel(), BorderLayout.CENTER);
 
+        // --- INSERTED: Tabbed container for Student Profiles and Courses & Sections ---
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(new Font("SansSerif", Font.BOLD, 13));
+        tabs.addTab("Student Profiles", body);
+
+        if (currentUser.isAdmin()) {
+            tabs.addTab("Courses & Sections", new CourseSectionPanel());
+        }
+        
         // Attach top navigation header and main content body to the frame
         add(buildHeader(), BorderLayout.NORTH);
-        add(body, BorderLayout.CENTER);
+        add(tabs, BorderLayout.CENTER);
 
         // Load active students from MySQL and auto-generate next Student Number
         loadStudents(Student.viewStudent());
