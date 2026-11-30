@@ -1,12 +1,15 @@
 package model;
 
+//IMPORTS (Database connection helper, JDBC SQL classes, and Lists)
 import dao.DBConnection;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+// Inherits common user fields and methods (userID, username, password, login, logout) from User
 public class Student extends User {
-
+ 
+    //STATUS CONSTANTS & PRIVATE ATTRIBUTES (Encapsulation)
     private static final String ACTIVE = "ACTIVE";
     private static final String ARCHIVED = "ARCHIVED";
 
@@ -16,9 +19,10 @@ public class Student extends User {
     private String address;
     private int yearLevel;
 
+    //CONSTRUCTORS (Default, Full Database Load, and New Student Creation)
     public Student() {}
 
-    // Used when loading an existing student from the database
+    // Used when loading an existing student record from the database
     public Student(int studentID, int userID, String studentNumber, String name, String address, int yearLevel) {
         this.studentID = studentID;
         setUserID(userID);
@@ -28,6 +32,7 @@ public class Student extends User {
         this.yearLevel = yearLevel;
     }
 
+    //AUTO-GENERATED STUDENT NUMBER UTILITY (Format: 2026-XXXX)
     public static String generateStudentNumber() {
         String sql = "SELECT COALESCE(MAX(student_id), 0) + 1 FROM students";
         try (Connection conn = DBConnection.getConnection();
@@ -43,12 +48,12 @@ public class Student extends User {
         return "2026-0001";
     }
 
-    // Used when creating a new student (delegates to the main constructor with studentID = 0)
+    // CRUD & ARCHIVAL DATABASE OPERATIONS (UML Methods)
     public Student(int userID, String studentNumber, String name, String address, int yearLevel) {
         this(0, userID, studentNumber, name, address, yearLevel);
     }
 
-    // UML: +addStudent()
+    // UML: +addStudent() — Inserts a new active student record into MySQL
     public boolean addStudent() {
         Integer uid = getUserID() > 0 ? getUserID() : null;
         return runUpdate(
@@ -57,7 +62,7 @@ public class Student extends User {
         );
     }
 
-    // UML: +viewStudent()
+    // UML: +viewStudent() — Retrieves all non-archived students ordered by ID
     public static List<Student> viewStudent() {
         return fetchStudents(
             "SELECT student_id, user_id, student_number, name, address, year_level " +
@@ -66,7 +71,7 @@ public class Student extends User {
         );
     }
 
-    // Search by student number, name, or address
+    // Searches active students matching a keyword in student number, name, or address
     public static List<Student> searchStudents(String keyword) {
         String pattern = "%" + keyword + "%";
         return fetchStudents(
@@ -76,7 +81,7 @@ public class Student extends User {
         );
     }
 
-    // UML: +updateStudent()
+    // UML: +updateStudent() — Updates an existing student's profile details
     public boolean updateStudent() {
         return runUpdate(
             "UPDATE students SET student_number = ?, name = ?, address = ?, year_level = ? WHERE student_id = ?",
@@ -84,11 +89,13 @@ public class Student extends User {
         );
     }
 
-    // Proposal 7.1: archive instead of delete
+    // Proposal 7.1: Soft-deletes a student by setting status to ARCHIVED (Admin only)
     public static boolean archiveStudent(int studentID) {
         return runUpdate("UPDATE students SET status = ? WHERE student_id = ?", ARCHIVED, studentID);
     }
 
+    //JDBC EXECUTION HELPERS (Reusable PreparedStatement runners)
+    // Executes INSERT and UPDATE SQL statements with dynamic parameters
     private static boolean runUpdate(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -103,6 +110,7 @@ public class Student extends User {
         }
     }
 
+    // Executes SELECT queries and maps ResultSet rows into Student objects
     private static List<Student> fetchStudents(String sql, Object... params) {
         List<Student> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -129,6 +137,7 @@ public class Student extends User {
         return list;
     }
 
+    //GETTERS & SETTERS (Controlled access to private fields)
     public int getStudentID() { return studentID; }
     public void setStudentID(int studentID) { this.studentID = studentID; }
 

@@ -1,5 +1,6 @@
 package ui;
 
+//IMPORTS (AWT/Swing UI components and User authentication model)
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -8,15 +9,17 @@ import model.User;
 // The first window of the system: the Login screen.
 public class LoginFrame extends JFrame {
 
-    // Colors used across the screens
+    //THEME COLOR CONSTANTS (Shared across LoginFrame and Dashboard panels)
     static final Color NAVY = new Color(25, 42, 86);
     static final Color BLUE = new Color(52, 120, 246);
     static final Color LIGHT = new Color(245, 247, 251);
 
+    //LOGIN FORM INPUT & FEEDBACK COMPONENTS
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JLabel messageLabel;
 
+    //CONSTRUCTOR (Sets up main window dimensions, split layout, and panels)
     public LoginFrame() {
         setTitle("Student Enrollment Management System - Login");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -25,17 +28,19 @@ public class LoginFrame extends JFrame {
         setResizable(false);
         setLayout(new GridLayout(1, 2));
 
+        // Split screen: Left branding panel + Right login form panel
         add(buildLeftPanel());
         add(buildRightPanel());
     }
 
-    // Left side: name of the system
+    // LEFT PANEL: SYSTEM BRANDING & SCHOOL HEADER
     private JPanel buildLeftPanel() {
         JPanel panel = new JPanel();
         panel.setBackground(NAVY);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(110, 30, 30, 30));
 
+        //// System title, proposal label, and institution name
         JLabel title = new JLabel("<html><div style='text-align:center'>Student Enrollment<br>Management System</div></html>");
         title.setFont(new Font("SansSerif", Font.BOLD, 26));
         title.setHorizontalAlignment(SwingConstants.CENTER);
@@ -60,13 +65,14 @@ public class LoginFrame extends JFrame {
         return panel;
     }
 
-    // Right side: the login form
+    // RIGHT PANEL: CREDENTIALS FORM, LOGIN BUTTON & ERROR DISPLAY
     private JPanel buildRightPanel() {
         JPanel panel = new JPanel();
         panel.setBackground(Color.WHITE);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(80, 50, 30, 50));
 
+        // Welcome heading and instructions
         JLabel heading = new JLabel("Welcome back");
         heading.setFont(new Font("SansSerif", Font.BOLD, 24));
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -75,11 +81,13 @@ public class LoginFrame extends JFrame {
         hint.setForeground(Color.GRAY);
         hint.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // Username and password input fields
         usernameField = new JTextField();
         passwordField = new JPasswordField();
         styleField(usernameField);
         styleField(passwordField);
 
+        // Login button with Enter-key shortcut
         JButton loginButton = new JButton("Login");
         loginButton.setBackground(BLUE);
         loginButton.setForeground(Color.WHITE);
@@ -92,10 +100,12 @@ public class LoginFrame extends JFrame {
         loginButton.addActionListener(e -> doLogin());
         getRootPane().setDefaultButton(loginButton);   // pressing Enter clicks Login
 
+        // Validation / authentication error message label
         messageLabel = new JLabel(" ");
         messageLabel.setForeground(new Color(200, 40, 40));
         messageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // Assemble all components vertically inside the form panel
         panel.add(heading);
         panel.add(Box.createVerticalStrut(4));
         panel.add(hint);
@@ -111,7 +121,8 @@ public class LoginFrame extends JFrame {
         panel.add(messageLabel);
         return panel;
     }
-
+    
+    //UI STYLING HELPERS (Consistent label and text field formatting)
     private JLabel makeLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -125,16 +136,18 @@ public class LoginFrame extends JFrame {
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
-    // Runs when the Login button is clicked (or Enter is pressed)
+    // AUTHENTICATION HANDLER (Validates credentials and opens Dashboard)
     private void doLogin() {
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword());
 
+        // Check for empty fields before querying the database
         if (username.isEmpty() || password.isEmpty()) {
             messageLabel.setText("Please type your username and password.");
             return;
         }
 
+        // Authenticate against MySQL users table and open DashboardFrame on success
         User user = new User();            // uses the User class from User.java
         if (user.login(username, password)) {
           dispose();
@@ -145,6 +158,7 @@ public class LoginFrame extends JFrame {
         }
     }
 
+    //APPLICATION ENTRY POINT (Launches LoginFrame on the Swing EDT)
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }

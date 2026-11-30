@@ -1,15 +1,19 @@
 package model;
 
+//IMPORTS (Database connection helper and JDBC SQL classes)
 import dao.DBConnection;
 import java.sql.*;
 
+// Base superclass representing any system user (inherited by Student)
 public class User {
 
+    //PRIVATE ATTRIBUTES (Encapsulation of user credentials and role)
     private int userID;
     private String username;
     private String password;
     private String role;
 
+    //CONSTRUCTORS (Default empty constructor and parameterized setup)
     public User() {}
 
     public User(int userID, String username, String password, String role) {
@@ -19,7 +23,8 @@ public class User {
         this.role = role;
     }
 
-    // UML: +login()
+    //AUTHENTICATION & SESSION METHODS (UML: +login(), +logout())
+    // Validates credentials against the MySQL users table and loads user session data
     public boolean login(String username, String password) {
         String sql = "SELECT user_id, username, password, role FROM users WHERE username = ? AND password = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -43,7 +48,7 @@ public class User {
         return false;
     }
 
-    // UML: +logout()
+    // Clears active session attributes upon logging out
     public void logout() {
         this.userID = 0;
         this.username = null;
@@ -51,10 +56,12 @@ public class User {
         this.role = null;
     }
 
+    //ROLE-BASED ACCESS HELPER (Checks if the user has Admin privileges)
     public boolean isAdmin() {
         return "Administrator".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role);
     }
 
+    //GETTERS & SETTERS (Controlled access to private fields)
     public int getUserID() { return userID; }
     public void setUserID(int userID) { this.userID = userID; }
 

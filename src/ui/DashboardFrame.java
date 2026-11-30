@@ -1,5 +1,6 @@
 package ui;
 
+//IMPORTS (AWT/Swing UI components, Event Listeners, and Model classes)
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -10,52 +11,64 @@ import javax.swing.table.DefaultTableModel;
 import model.Student;
 import model.User;
 
+
 public class DashboardFrame extends JFrame {
 
+    //SESSION & STATE VARIABLES (Logged-in user and selected table row)
     private final User currentUser;
     private int selectedStudentID = -1;
 
+    ////FORM INPUT & SEARCH COMPONENTS
     private JTextField studentNumberField = new JTextField();
     private JTextField nameField = new JTextField();
     private JTextField addressField = new JTextField();
     private JComboBox<Integer> yearLevelBox = new JComboBox<>(new Integer[]{1, 2, 3, 4});
     private JTextField searchField = new JTextField();
 
+    //TABLE MODEL & JTABLE CONFIGURATION (Read-only cells; ID hidden later)
     private DefaultTableModel tableModel = new DefaultTableModel(new String[]{"ID", "Student Number", "Name", "Address", "Year"}, 0) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
     private JTable studentTable = new JTable(tableModel);
-
+    
+    //CONSTRUCTOR (Initializes window properties, layout, and initial data)
     public DashboardFrame(User user) {
         this.currentUser = user;
 
+        //// Main JFrame window setup
         setTitle("Student Enrollment Management System - Dashboard");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1020, 620);
         setLocationRelativeTo(null);
 
+        
         JPanel body = new JPanel(new BorderLayout(16, 16));
         body.setBackground(LoginFrame.LIGHT);
         body.setBorder(new EmptyBorder(18, 20, 18, 20));
         body.add(buildFormPanel(), BorderLayout.WEST);
         body.add(buildTablePanel(), BorderLayout.CENTER);
 
+        // Attach top navigation header and main content body to the frame
         add(buildHeader(), BorderLayout.NORTH);
         add(body, BorderLayout.CENTER);
 
+        // Load active students from MySQL and auto-generate next Student Number
         loadStudents(Student.viewStudent());
         studentNumberField.setText(Student.generateStudentNumber());
     }
 
+    //TOP HEADER BAR (System title, active user role display, and Logout)
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(LoginFrame.NAVY);
         header.setBorder(new EmptyBorder(14, 24, 14, 24));
 
+        // Left: Application title
         JLabel title = new JLabel("Student Enrollment Management System");
         title.setFont(new Font("SansSerif", Font.BOLD, 19));
         title.setForeground(Color.WHITE);
 
+        // Right: Current logged-in user label and Logout button
         JLabel userLabel = new JLabel("Logged in: " + currentUser.getUsername() + " (" + currentUser.getRole() + ")");
         userLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         userLabel.setForeground(new Color(200, 215, 245));
@@ -76,16 +89,19 @@ public class DashboardFrame extends JFrame {
         return header;
     }
 
+    //LEFT PANEL: STUDENT PROFILE FORM & ROLE-BASED ACTION BUTTONS
     private JPanel buildFormPanel() {
         JPanel form = cardPanel();
         form.setPreferredSize(new Dimension(310, 0));
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
+        // Form section heading
         JLabel title = new JLabel("Student Information");
         title.setFont(new Font("SansSerif", Font.BOLD, 17));
         title.setForeground(LoginFrame.NAVY);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // Input fields for student details
         form.add(title);
         form.add(Box.createVerticalStrut(16));
         addField(form, "Student Number", studentNumberField);
@@ -94,6 +110,7 @@ public class DashboardFrame extends JFrame {
         addField(form, "Year Level", yearLevelBox);
         form.add(Box.createVerticalStrut(10));
 
+        // CRUD action buttons (Archive is restricted to Administrators only)
         addFullBtn(form, "Add Student", LoginFrame.BLUE, () -> saveStudent(false));
         addFullBtn(form, "Update Selected", new Color(34, 139, 84), () -> saveStudent(true));
         if (currentUser.isAdmin()) {
@@ -103,19 +120,22 @@ public class DashboardFrame extends JFrame {
 
         return form;
     }
-
+    
+    //RIGHT PANEL: SEARCH BAR & ACTIVE STUDENTS DATA TABLE
     private JPanel buildTablePanel() {
         JPanel panel = cardPanel();
         panel.setLayout(new BorderLayout(0, 12));
 
+        // Initial table styling and hiding the internal primary key (ID) column
         studentTable.setRowHeight(28);
         studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
         studentTable.getTableHeader().setBackground(LoginFrame.NAVY);
         studentTable.getTableHeader().setForeground(Color.WHITE);
         studentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        hideIdColumn(studentTable); // <-- Add this line
+        hideIdColumn(studentTable);
 
+        // Search input and Search / Reset buttons
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
         JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
             String kw = searchField.getText().trim();
@@ -131,12 +151,14 @@ public class DashboardFrame extends JFrame {
         actions.add(searchBtn);
         actions.add(resetBtn);
 
+        // Top search bar layout
         JPanel topBar = new JPanel(new BorderLayout(8, 0));
         topBar.setBackground(Color.WHITE);
         topBar.add(new JLabel("Search Student: "), BorderLayout.WEST);
         topBar.add(searchField, BorderLayout.CENTER);
         topBar.add(actions, BorderLayout.EAST);
 
+        // Table row click listener to populate the form when a student is selected
         studentTable.setRowHeight(28);
         studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -151,7 +173,8 @@ public class DashboardFrame extends JFrame {
         panel.add(new JScrollPane(studentTable), BorderLayout.CENTER);
         return panel;
     }
-
+    //DATA & EVENT HANDLERS (Table selection, Load, Add/Update, Archive)
+    // Copies data from the clicked JTable row into the left form fields
     private void fillFormFromSelectedRow() {
         int row = studentTable.getSelectedRow();
         if (row < 0) return;
@@ -162,6 +185,7 @@ public class DashboardFrame extends JFrame {
         yearLevelBox.setSelectedItem(tableModel.getValueAt(row, 4));
     }
 
+    // Clears and repopulates the JTable with a list of Student objects
     private void loadStudents(List<Student> students) {
         tableModel.setRowCount(0);
         for (Student s : students) {
@@ -169,6 +193,7 @@ public class DashboardFrame extends JFrame {
         }
     }
 
+    // Validates input and either inserts a new student or updates the selected record
     private void saveStudent(boolean isUpdate) {
         if (isUpdate && selectedStudentID == -1) {
             msg("Select a student row from the table first.");
@@ -194,6 +219,7 @@ public class DashboardFrame extends JFrame {
         }
     }
 
+    // Soft-deletes (archives) the selected student record after confirmation (Admin only)
     private void handleArchive() {
         if (selectedStudentID == -1) {
             msg("Select a student row from the table first.");
@@ -210,6 +236,7 @@ public class DashboardFrame extends JFrame {
         }
     }
 
+    // Resets all input fields, generates a new Student Number, and clears table selection
     private void clearForm() {
         selectedStudentID = -1;
         studentNumberField.setText(Student.generateStudentNumber());
@@ -219,7 +246,8 @@ public class DashboardFrame extends JFrame {
         studentTable.clearSelection();
     }
 
-    // --- Helpers ---
+    //UI STYLING & UTILITY HELPERS
+    // Creates a white card-style JPanel with inner padding
     private JPanel cardPanel() {
         JPanel p = new JPanel();
         p.setBackground(Color.WHITE);
@@ -227,6 +255,7 @@ public class DashboardFrame extends JFrame {
         return p;
     }
 
+    // Adds a bold label and standardized input field to a vertical form panel
     private void addField(JPanel panel, String text, JComponent input) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -239,6 +268,7 @@ public class DashboardFrame extends JFrame {
         panel.add(Box.createVerticalStrut(10));
     }
 
+    // Builds a styled flat button with a click listener
     private JButton makeBtn(String text, Color bg, int size, Runnable action) {
         JButton btn = new JButton(text);
         btn.setBackground(bg);
@@ -251,6 +281,7 @@ public class DashboardFrame extends JFrame {
         return btn;
     }
 
+    // Builds a full-width button for the sidebar form panel
     private void addFullBtn(JPanel panel, String text, Color bg, Runnable action) {
         JButton btn = makeBtn(text, bg, 13, action);
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -258,11 +289,13 @@ public class DashboardFrame extends JFrame {
         panel.add(btn);
         panel.add(Box.createVerticalStrut(8));
     }
-
+    
+    // Displays a standard popup alert dialog
     private void msg(String text) {
         JOptionPane.showMessageDialog(this, text);
     }
 
+    // Hides column 0 (internal database student_id) from visual display while keeping it accessible in tableModel
     private void hideIdColumn(JTable table) {
         table.getColumnModel().getColumn(0).setMinWidth(0);
         table.getColumnModel().getColumn(0).setMaxWidth(0);
