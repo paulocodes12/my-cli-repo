@@ -20,6 +20,31 @@ CREATE TABLE IF NOT EXISTS students (
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
+CREATE TABLE IF NOT EXISTS courses (
+    course_id   INT AUTO_INCREMENT PRIMARY KEY,
+    course_code VARCHAR(20)  NOT NULL UNIQUE,
+    course_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sections (
+    section_id   INT AUTO_INCREMENT PRIMARY KEY,
+    course_id    INT          NOT NULL,
+    section_name VARCHAR(50)  NOT NULL,
+    schedule     VARCHAR(100) NOT NULL,
+    FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+CREATE TABLE IF NOT EXISTS enrollments (
+    enrollment_id   INT AUTO_INCREMENT PRIMARY KEY,
+    student_id      INT         NOT NULL,
+    section_id      INT         NOT NULL,
+    academic_year   VARCHAR(20) NOT NULL,
+    enrollment_date DATE        NOT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'Enrolled',
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (section_id) REFERENCES sections(section_id)
+);
+
 INSERT IGNORE INTO users (username, password, role) VALUES
 ('Admin1', '123', 'Enrollment Staff'),
 ('Admin2', '123', 'Administrator');
