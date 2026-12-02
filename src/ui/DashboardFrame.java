@@ -52,6 +52,7 @@ public class DashboardFrame extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font("SansSerif", Font.BOLD, 13));
         tabs.addTab("Student Profiles", body);
+        tabs.addTab("Enrollment", new EnrollmentPanel());
 
         if (currentUser.isAdmin()) {
             tabs.addTab("Courses & Sections", new CourseSectionPanel());
