@@ -1,5 +1,6 @@
 package ui;
 
+//IMPORTS (AWT/Swing UI components, Event Listeners, Dates, and Model classes)
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -17,10 +18,12 @@ import model.Student;
 
 public class EnrollmentPanel extends JPanel {
 
+    //STATE VARIABLES & BACKING LISTS (Cached dropdown objects and selected row ID)
     private List<Student> studentList = new ArrayList<>();
     private List<Section> sectionList = new ArrayList<>();
     private int selectedEnrollmentID = -1;
 
+    //FORM INPUT & SEARCH COMPONENTS
     private JComboBox<String> studentBox = new JComboBox<>();
     private JComboBox<String> sectionBox = new JComboBox<>();
     private JTextField academicYearField = new JTextField("2026-2027");
@@ -28,6 +31,7 @@ public class EnrollmentPanel extends JPanel {
     private JComboBox<String> statusBox = new JComboBox<>(new String[]{"Enrolled", "Pending", "Dropped"});
     private JTextField searchField = new JTextField();
 
+    //TABLE MODEL & JTABLE CONFIGURATION (Read-only cells; ID hidden later)
     private DefaultTableModel tableModel = new DefaultTableModel(
         new String[]{"ID", "Student", "Course & Section", "Academic Year", "Date", "Status"}, 0
     ) {
@@ -35,17 +39,21 @@ public class EnrollmentPanel extends JPanel {
     };
     private JTable enrollmentTable = new JTable(tableModel);
 
+    //CONSTRUCTOR (Initializes layout, form/table panels, initial data, and tab-switch refresh)
     public EnrollmentPanel() {
         setLayout(new BorderLayout(16, 16));
         setBackground(LoginFrame.LIGHT);
         setBorder(new EmptyBorder(18, 20, 18, 20));
 
+        // Attach left transaction form and right enrollment records table
         add(buildFormPanel(), BorderLayout.WEST);
         add(buildTablePanel(), BorderLayout.CENTER);
 
+        // Populate dropdowns and load existing enrollment records from MySQL
         loadDropdowns();
         loadTable(Enrollment.viewEnrollment());
 
+        // Automatically refresh student/section lists whenever the user clicks this tab
         addComponentListener(new ComponentAdapter() {
             @Override public void componentShown(ComponentEvent e) {
                 loadDropdowns();
@@ -54,6 +62,7 @@ public class EnrollmentPanel extends JPanel {
         });
     }
 
+    //DROPDOWN LOADER (Fetches active students and available sections into JComboBoxes)
     private void loadDropdowns() {
         studentBox.removeAllItems();
         studentList = Student.viewStudent();
@@ -68,16 +77,19 @@ public class EnrollmentPanel extends JPanel {
         }
     }
 
+    //LEFT PANEL: ENROLLMENT TRANSACTION FORM & ACTION BUTTONS
     private JPanel buildFormPanel() {
         JPanel form = cardPanel();
         form.setPreferredSize(new Dimension(320, 0));
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
+        // Form section heading
         JLabel title = new JLabel("Enrollment Transaction");
         title.setFont(new Font("SansSerif", Font.BOLD, 17));
         title.setForeground(LoginFrame.NAVY);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // Input fields for student selection, section, academic year, date, and status
         form.add(title);
         form.add(Box.createVerticalStrut(16));
         addField(form, "Student", studentBox);
@@ -87,6 +99,7 @@ public class EnrollmentPanel extends JPanel {
         addField(form, "Status", statusBox);
         form.add(Box.createVerticalStrut(10));
 
+        // Action buttons for creating, updating, and clearing enrollment transactions
         addFullBtn(form, "Enroll Student", LoginFrame.BLUE, () -> saveEnrollment(false));
         addFullBtn(form, "Update Selected", new Color(34, 139, 84), () -> saveEnrollment(true));
         addFullBtn(form, "Clear Form", new Color(110, 118, 130), this::clearForm);
@@ -94,10 +107,12 @@ public class EnrollmentPanel extends JPanel {
         return form;
     }
 
+    //RIGHT PANEL: SEARCH BAR & ENROLLMENT RECORDS DATA TABLE
     private JPanel buildTablePanel() {
         JPanel panel = cardPanel();
         panel.setLayout(new BorderLayout(0, 12));
 
+        // Table styling, hiding internal ID column, and row click selection listener
         enrollmentTable.setRowHeight(28);
         enrollmentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         enrollmentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -110,6 +125,7 @@ public class EnrollmentPanel extends JPanel {
             @Override public void mouseClicked(MouseEvent e) { fillFormFromSelectedRow(); }
         });
 
+        // Search input and Search / Reset buttons
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
         JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
             String kw = searchField.getText().trim();
@@ -126,6 +142,7 @@ public class EnrollmentPanel extends JPanel {
         actions.add(searchBtn);
         actions.add(resetBtn);
 
+        // Top search bar layout
         JPanel topBar = new JPanel(new BorderLayout(8, 0));
         topBar.setBackground(Color.WHITE);
         topBar.add(new JLabel("Search Enrollment: "), BorderLayout.WEST);
@@ -137,6 +154,9 @@ public class EnrollmentPanel extends JPanel {
         return panel;
     }
 
+    //DATA & EVENT HANDLERS (Table selection, Load, Enroll/Update, Clear)
+
+    // Copies data from the clicked JTable row into the left form controls
     private void fillFormFromSelectedRow() {
         int row = enrollmentTable.getSelectedRow();
         if (row < 0) return;
@@ -149,6 +169,7 @@ public class EnrollmentPanel extends JPanel {
         statusBox.setSelectedItem(tableModel.getValueAt(row, 5).toString());
     }
 
+    // Clears and repopulates the JTable with a list of Enrollment objects
     private void loadTable(List<Enrollment> enrollments) {
         tableModel.setRowCount(0);
         for (Enrollment e : enrollments) {
@@ -163,6 +184,7 @@ public class EnrollmentPanel extends JPanel {
         }
     }
 
+    // Validates input and either inserts a new enrollment or updates the selected record
     private void saveEnrollment(boolean isUpdate) {
         if (isUpdate && selectedEnrollmentID == -1) {
             msg("Select an enrollment row from the table first.");
@@ -180,6 +202,7 @@ public class EnrollmentPanel extends JPanel {
             return;
         }
 
+        // Map selected dropdown indices back to database student_id and section_id
         int studentID = studentList.get(studentIndex).getStudentID();
         int sectionID = sectionList.get(sectionIndex).getSectionID();
 
@@ -201,6 +224,7 @@ public class EnrollmentPanel extends JPanel {
         }
     }
 
+    // Resets form fields to default values and clears table selection
     private void clearForm() {
         selectedEnrollmentID = -1;
         academicYearField.setText("2026-2027");
@@ -209,6 +233,9 @@ public class EnrollmentPanel extends JPanel {
         enrollmentTable.clearSelection();
     }
 
+    //UI STYLING & UTILITY HELPERS
+
+    // Creates a white card-style JPanel with inner padding
     private JPanel cardPanel() {
         JPanel p = new JPanel();
         p.setBackground(Color.WHITE);
@@ -216,6 +243,7 @@ public class EnrollmentPanel extends JPanel {
         return p;
     }
 
+    // Adds a bold label and standardized input field to a vertical form panel
     private void addField(JPanel panel, String text, JComponent input) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -228,6 +256,7 @@ public class EnrollmentPanel extends JPanel {
         panel.add(Box.createVerticalStrut(10));
     }
 
+    // Builds a styled flat button with a click listener
     private JButton makeBtn(String text, Color bg, int size, Runnable action) {
         JButton btn = new JButton(text);
         btn.setBackground(bg);
@@ -240,6 +269,7 @@ public class EnrollmentPanel extends JPanel {
         return btn;
     }
 
+    // Builds a full-width button for the sidebar form panel
     private void addFullBtn(JPanel panel, String text, Color bg, Runnable action) {
         JButton btn = makeBtn(text, bg, 13, action);
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -248,10 +278,12 @@ public class EnrollmentPanel extends JPanel {
         panel.add(Box.createVerticalStrut(8));
     }
 
+    // Displays a standard popup alert dialog
     private void msg(String text) {
         JOptionPane.showMessageDialog(this, text);
     }
 
+    // Hides column 0 (internal database enrollment_id) while keeping it accessible in tableModel
     private void hideIdColumn(JTable table) {
         table.getColumnModel().getColumn(0).setMinWidth(0);
         table.getColumnModel().getColumn(0).setMaxWidth(0);
