@@ -21,28 +21,30 @@ CREATE TABLE IF NOT EXISTS students (
 );
 
 CREATE TABLE IF NOT EXISTS courses (
-    course_id   INT AUTO_INCREMENT PRIMARY KEY,
-    course_code VARCHAR(20)  NOT NULL UNIQUE,
-    course_name VARCHAR(100) NOT NULL
+    course_id INT AUTO_INCREMENT PRIMARY KEY,
+    course_code VARCHAR(20) NOT NULL UNIQUE,
+    course_name VARCHAR(120) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS sections (
-    section_id   INT AUTO_INCREMENT PRIMARY KEY,
-    course_id    INT          NOT NULL,
-    section_name VARCHAR(50)  NOT NULL,
-    schedule     VARCHAR(100) NOT NULL,
+    section_id INT AUTO_INCREMENT PRIMARY KEY,
+    course_id INT NOT NULL,
+    section_name VARCHAR(50) NOT NULL,
+    schedule VARCHAR(100) NOT NULL,
     FOREIGN KEY (course_id) REFERENCES courses(course_id)
 );
 
+
 CREATE TABLE IF NOT EXISTS enrollments (
-    enrollment_id   INT AUTO_INCREMENT PRIMARY KEY,
-    student_id      INT         NOT NULL,
-    section_id      INT         NOT NULL,
-    academic_year   VARCHAR(20) NOT NULL,
-    enrollment_date DATE        NOT NULL,
-    status          VARCHAR(20) NOT NULL DEFAULT 'Enrolled',
+    enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    section_id INT NOT NULL,
+    enrollment_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    academic_year VARCHAR(20) NOT NULL DEFAULT '2026-2027',
+    status VARCHAR(20) NOT NULL DEFAULT 'ENROLLED',
     FOREIGN KEY (student_id) REFERENCES students(student_id),
-    FOREIGN KEY (section_id) REFERENCES sections(section_id)
+    FOREIGN KEY (section_id) REFERENCES sections(section_id),
+    UNIQUE KEY unique_student_section (student_id, section_id)
 );
 
 INSERT IGNORE INTO users (username, password, role) VALUES
