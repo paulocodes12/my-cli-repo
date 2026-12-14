@@ -71,7 +71,7 @@ public class DashboardFrame extends JFrame {
     //TOP HEADER BAR (System title, active user role display, and Logout)
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(LoginFrame.NAVY);
+        header.setBackground(LoginFrame.MAROON);
         header.setBorder(new EmptyBorder(14, 24, 14, 24));
 
         // Left: Application title
@@ -109,7 +109,7 @@ public class DashboardFrame extends JFrame {
         // Form section heading
         JLabel title = new JLabel("Student Information");
         title.setFont(new Font("SansSerif", Font.BOLD, 17));
-        title.setForeground(LoginFrame.NAVY);
+        title.setForeground(LoginFrame.MAROON);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // Input fields for student details
@@ -122,7 +122,7 @@ public class DashboardFrame extends JFrame {
         form.add(Box.createVerticalStrut(10));
 
         // CRUD action buttons (Archive is restricted to Administrators only)
-        addFullBtn(form, "Add Student", LoginFrame.BLUE, () -> saveStudent(false));
+        addFullBtn(form, "Add Student", LoginFrame.GOLD, () -> saveStudent(false));
         addFullBtn(form, "Update Selected", new Color(34, 139, 84), () -> saveStudent(true));
         if (currentUser.isAdmin()) {
             addFullBtn(form, "Archive Selected", new Color(200, 50, 50), this::handleArchive);
@@ -141,14 +141,14 @@ public class DashboardFrame extends JFrame {
         studentTable.setRowHeight(28);
         studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
-        studentTable.getTableHeader().setBackground(LoginFrame.NAVY);
+        studentTable.getTableHeader().setBackground(LoginFrame.MAROON);
         studentTable.getTableHeader().setForeground(Color.WHITE);
         studentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         hideIdColumn(studentTable);
 
         // Search input and Search / Reset buttons
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
+        JButton searchBtn = makeBtn("Search", LoginFrame.GOLD, 13, () -> {
             String kw = searchField.getText().trim();
             loadStudents(kw.isEmpty() ? Student.viewStudent() : Student.searchStudents(kw));
         });
@@ -173,7 +173,7 @@ public class DashboardFrame extends JFrame {
         studentTable.setRowHeight(28);
         studentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
-        studentTable.getTableHeader().setBackground(LoginFrame.NAVY);
+        studentTable.getTableHeader().setBackground(LoginFrame.MAROON);
         studentTable.getTableHeader().setForeground(Color.WHITE);
         studentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         studentTable.addMouseListener(new MouseAdapter() {

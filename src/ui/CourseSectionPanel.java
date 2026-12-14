@@ -61,7 +61,7 @@ public class CourseSectionPanel extends JPanel {
         btns.setBackground(Color.WHITE);
         btns.setAlignmentX(Component.LEFT_ALIGNMENT);
         btns.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        btns.add(makeBtn("Add", LoginFrame.BLUE, () -> saveCourse(false)));
+        btns.add(makeBtn("Add", LoginFrame.GOLD, () -> saveCourse(false)));
         btns.add(makeBtn("Update", new Color(34, 139, 84), () -> saveCourse(true)));
         btns.add(makeBtn("Delete", new Color(200, 50, 50), this::handleDeleteCourse));
         btns.add(makeBtn("Clear", new Color(110, 118, 130), this::clearCourseForm));
@@ -90,7 +90,7 @@ public class CourseSectionPanel extends JPanel {
         btns.setBackground(Color.WHITE);
         btns.setAlignmentX(Component.LEFT_ALIGNMENT);
         btns.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        btns.add(makeBtn("Add Section", LoginFrame.BLUE, () -> saveSection(false)));
+        btns.add(makeBtn("Add Section", LoginFrame.GOLD, () -> saveSection(false)));
         btns.add(makeBtn("Update Section", new Color(34, 139, 84), () -> saveSection(true)));
         btns.add(makeBtn("Clear", new Color(110, 118, 130), this::clearSectionForm));
         form.add(btns);
@@ -206,7 +206,7 @@ public class CourseSectionPanel extends JPanel {
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         JLabel title = new JLabel(heading);
         title.setFont(new Font("SansSerif", Font.BOLD, 17));
-        title.setForeground(LoginFrame.NAVY);
+        title.setForeground(LoginFrame.MAROON);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(title);
         form.add(Box.createVerticalStrut(12));
@@ -241,7 +241,7 @@ public class CourseSectionPanel extends JPanel {
         table.setRowHeight(26);
         table.setFont(new Font("SansSerif", Font.PLAIN, 12));
         table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-        table.getTableHeader().setBackground(LoginFrame.NAVY);
+        table.getTableHeader().setBackground(LoginFrame.MAROON);
         table.getTableHeader().setForeground(Color.WHITE);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         hideIdColumn(table);

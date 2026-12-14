@@ -10,8 +10,8 @@ import model.User;
 public class LoginFrame extends JFrame {
 
     //THEME COLOR CONSTANTS (Shared across LoginFrame and Dashboard panels)
-    static final Color NAVY = new Color(25, 42, 86);
-    static final Color BLUE = new Color(52, 120, 246);
+    static final Color MAROON = new Color(25, 42, 86);
+    static final Color GOLD = new Color(52, 120, 246);
     static final Color LIGHT = new Color(245, 247, 251);
 
     //LOGIN FORM INPUT & FEEDBACK COMPONENTS
@@ -36,7 +36,7 @@ public class LoginFrame extends JFrame {
     // LEFT PANEL: SYSTEM BRANDING & SCHOOL HEADER
     private JPanel buildLeftPanel() {
         JPanel panel = new JPanel();
-        panel.setBackground(NAVY);
+        panel.setBackground(MAROON);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(110, 30, 30, 30));
 
@@ -89,7 +89,7 @@ public class LoginFrame extends JFrame {
 
         // Login button with Enter-key shortcut
         JButton loginButton = new JButton("Login");
-        loginButton.setBackground(BLUE);
+        loginButton.setBackground(GOLD);
         loginButton.setForeground(Color.WHITE);
         loginButton.setFont(new Font("SansSerif", Font.BOLD, 15));
         loginButton.setOpaque(true);

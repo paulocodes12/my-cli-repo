@@ -86,7 +86,7 @@ public class EnrollmentPanel extends JPanel {
         // Form section heading
         JLabel title = new JLabel("Enrollment Transaction");
         title.setFont(new Font("SansSerif", Font.BOLD, 17));
-        title.setForeground(LoginFrame.NAVY);
+        title.setForeground(LoginFrame.MAROON);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // Input fields for student selection, section, academic year, date, and status
@@ -100,7 +100,7 @@ public class EnrollmentPanel extends JPanel {
         form.add(Box.createVerticalStrut(10));
 
         // Action buttons for creating, updating, and clearing enrollment transactions
-        addFullBtn(form, "Enroll Student", LoginFrame.BLUE, () -> saveEnrollment(false));
+        addFullBtn(form, "Enroll Student", LoginFrame.GOLD, () -> saveEnrollment(false));
         addFullBtn(form, "Update Selected", new Color(34, 139, 84), () -> saveEnrollment(true));
         addFullBtn(form, "Clear Form", new Color(110, 118, 130), this::clearForm);
 
@@ -116,7 +116,7 @@ public class EnrollmentPanel extends JPanel {
         enrollmentTable.setRowHeight(28);
         enrollmentTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
         enrollmentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
-        enrollmentTable.getTableHeader().setBackground(LoginFrame.NAVY);
+        enrollmentTable.getTableHeader().setBackground(LoginFrame.MAROON);
         enrollmentTable.getTableHeader().setForeground(Color.WHITE);
         enrollmentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         hideIdColumn(enrollmentTable);
@@ -127,7 +127,7 @@ public class EnrollmentPanel extends JPanel {
 
         // Search input and Search / Reset buttons
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        JButton searchBtn = makeBtn("Search", LoginFrame.BLUE, 13, () -> {
+        JButton searchBtn = makeBtn("Search", LoginFrame.GOLD, 13, () -> {
             String kw = searchField.getText().trim();
             loadTable(kw.isEmpty() ? Enrollment.viewEnrollment() : Enrollment.searchEnrollments(kw));
         });
