@@ -26,21 +26,19 @@ public class Course {
         this.courseName = courseName;
     }
 
-    //CRUD DATABASE OPERATIONS (UML Methods)
-
-
+    //CRUD DATABASE OPERATIONS (UML Methods — returns null on success, or error message)
     // UML: +addCourse() — Inserts a new academic program/course into MySQL
-    public boolean addCourse() {
+    public String addCourse() {
         return runUpdate("INSERT INTO courses (course_code, course_name) VALUES (?, ?)", courseCode, courseName);
     }
 
     // UML: +updateCourse() — Updates an existing course's code and name
-    public boolean updateCourse() {
+    public String updateCourse() {
         return runUpdate("UPDATE courses SET course_code = ?, course_name = ? WHERE course_id = ?", courseCode, courseName, courseID);
     }
 
     // UML: +deleteCourse() — Deletes a course if no sections depend on it
-    public static boolean deleteCourse(int courseID) {
+    public static String deleteCourse(int courseID) {
         return runUpdate("DELETE FROM courses WHERE course_id = ?", courseID);
     }
 
@@ -67,19 +65,22 @@ public class Course {
     }
 
 
-    //JDBC EXECUTION HELPER (Reusable PreparedStatement runner)
-    
-    private static boolean runUpdate(String sql, Object... params) {
+    //JDBC EXECUTION HELPER (Distinguishes duplicate course codes from foreign-key delete blocks)
+    private static String runUpdate(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             for (int i = 0; i < params.length; i++) {
                 ps.setObject(i + 1, params[i]);
             }
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0 ? null : "No course record was modified.";
+        } catch (SQLIntegrityConstraintViolationException e) {
+            if (sql.trim().toUpperCase().startsWith("DELETE")) {
+                return "Cannot delete this course because sections are still assigned to it.";
+            }
+            return "A course with code '" + params[0] + "' already exists.";
         } catch (SQLException e) {
-            System.out.println("Course SQL error: " + e.getMessage());
-            return false;
+            return "Database error: " + e.getMessage();
         }
     }
 

@@ -220,13 +220,15 @@ public class DashboardFrame extends JFrame {
             return;
         }
 
+        // Validates input and displays specific duplicate-number or save error popups
         Student student = new Student(isUpdate ? selectedStudentID : 0, 0, studNum, name, address, year);
-        if (isUpdate ? student.updateStudent() : student.addStudent()) {
+        String error = isUpdate ? student.updateStudent() : student.addStudent();
+        if (error == null) {
             msg(isUpdate ? "Student updated successfully!" : "Student enrolled successfully!");
             clearForm();
             loadStudents(Student.viewStudent());
         } else {
-            msg("Failed to save student. Check if Student Number already exists.");
+            msg(error);
         }
     }
 

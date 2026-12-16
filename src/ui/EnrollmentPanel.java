@@ -7,6 +7,7 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
@@ -202,6 +203,14 @@ public class EnrollmentPanel extends JPanel {
             return;
         }
 
+        // Validate YYYY-MM-DD date format before sending to MySQL
+        try {
+            LocalDate.parse(date);
+        } catch (DateTimeParseException ex) {
+            msg("Invalid Enrollment Date. Please use YYYY-MM-DD format (e.g., 2026-12-17).");
+            return;
+        }
+
         // Map selected dropdown indices back to database student_id and section_id
         int studentID = studentList.get(studentIndex).getStudentID();
         int sectionID = sectionList.get(sectionIndex).getSectionID();
@@ -215,12 +224,13 @@ public class EnrollmentPanel extends JPanel {
             status
         );
 
-        if (isUpdate ? en.updateStatus() : en.enrollStudent()) {
+        String error = isUpdate ? en.updateStatus() : en.enrollStudent();
+        if (error == null) {
             msg(isUpdate ? "Enrollment updated successfully!" : "Student enrolled successfully!");
             clearForm();
             loadTable(Enrollment.viewEnrollment());
         } else {
-            msg("Failed to save enrollment. Ensure date format is YYYY-MM-DD.");
+            msg(error);
         }
     }
 

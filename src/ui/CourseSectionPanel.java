@@ -127,13 +127,15 @@ public class CourseSectionPanel extends JPanel {
             msg("Enter both Course Code and Course Name.");
             return;
         }
+        // Validates and saves a new or updated Course record with specific constraint messages
         Course c = new Course(isUpdate ? selectedCourseID : 0, code, name);
-        if (isUpdate ? c.updateCourse() : c.addCourse()) {
+        String error = isUpdate ? c.updateCourse() : c.addCourse();
+        if (error == null) {
             msg(isUpdate ? "Course updated!" : "Course added!");
             clearCourseForm();
             refreshAll();
         } else {
-            msg("Failed to save course. Course code may already exist.");
+            msg(error);
         }
     }
 
@@ -143,16 +145,19 @@ public class CourseSectionPanel extends JPanel {
             msg("Select a course from the table first.");
             return;
         }
+        // Deletes the selected Course after confirmation and reports foreign-key blocks cleanly
         if (JOptionPane.showConfirmDialog(this, "Delete this course?", "Confirm", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            if (Course.deleteCourse(selectedCourseID)) {
+            String error = Course.deleteCourse(selectedCourseID);
+            if (error == null) {
                 msg("Course deleted.");
                 clearCourseForm();
                 refreshAll();
             } else {
-                msg("Cannot delete course (it may have sections assigned).");
+                msg(error);
             }
         }
     }
+    
 
     // Validates and saves a new or updated Section record
     private void saveSection(boolean isUpdate) {

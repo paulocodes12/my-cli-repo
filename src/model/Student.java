@@ -54,7 +54,7 @@ public class Student extends User {
     }
 
     // UML: +addStudent() — Inserts a new active student record into MySQL
-    public boolean addStudent() {
+    public String addStudent() {
         Integer uid = getUserID() > 0 ? getUserID() : null;
         return runUpdate(
             "INSERT INTO students (user_id, student_number, name, address, year_level, status) VALUES (?, ?, ?, ?, ?, ?)",
@@ -82,7 +82,7 @@ public class Student extends User {
     }
 
     // UML: +updateStudent() — Updates an existing student's profile details
-    public boolean updateStudent() {
+    public String updateStudent() {
         return runUpdate(
             "UPDATE students SET student_number = ?, name = ?, address = ?, year_level = ? WHERE student_id = ?",
             studentNumber, name, address, yearLevel, studentID
@@ -91,22 +91,22 @@ public class Student extends User {
 
     // Proposal 7.1: Soft-deletes a student by setting status to ARCHIVED (Admin only)
     public static boolean archiveStudent(int studentID) {
-        return runUpdate("UPDATE students SET status = ? WHERE student_id = ?", ARCHIVED, studentID);
+        return runUpdate("UPDATE students SET status = ? WHERE student_id = ?", ARCHIVED, studentID) == null;
     }
 
-    //JDBC EXECUTION HELPERS (Reusable PreparedStatement runners)
-    // Executes INSERT and UPDATE SQL statements with dynamic parameters
-    private static boolean runUpdate(String sql, Object... params) {
+    //JDBC EXECUTION HELPERS (Catches duplicate student_number collisions cleanly)
+    private static String runUpdate(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             for (int i = 0; i < params.length; i++) {
                 ps.setObject(i + 1, params[i]);
             }
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0 ? null : "No student record was saved.";
+        } catch (SQLIntegrityConstraintViolationException e) {
+            return "Duplicate Student Number detected. Please enter a unique Student Number.";
         } catch (SQLException e) {
-            System.out.println("Student SQL error: " + e.getMessage());
-            return false;
+            return "Database error: " + e.getMessage();
         }
     }
 

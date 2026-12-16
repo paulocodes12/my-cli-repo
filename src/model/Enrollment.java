@@ -28,14 +28,17 @@ public class Enrollment {
         this.status = status;
     }
 
-    public boolean enrollStudent() {
+    //CRUD DATABASE OPERATIONS (UML Methods — returns null on success, or error message)
+    // UML: +enrollStudent() — Inserts a new student-section enrollment record into MySQL
+    public String enrollStudent() {
         return runUpdate(
             "INSERT INTO enrollments (student_id, section_id, academic_year, enrollment_date, status) VALUES (?, ?, ?, ?, ?)",
             studentID, sectionID, academicYear, enrollmentDate, status
         );
     }
 
-    public boolean updateStatus() {
+    // UML: +updateStatus() — Updates an existing enrollment transaction's details or status
+    public String updateStatus() {
         return runUpdate(
             "UPDATE enrollments SET student_id = ?, section_id = ?, academic_year = ?, enrollment_date = ?, status = ? WHERE enrollment_id = ?",
             studentID, sectionID, academicYear, enrollmentDate, status, enrollmentID
@@ -118,17 +121,19 @@ public class Enrollment {
         return list;
     }
 
-    private static boolean runUpdate(String sql, Object... params) {
+    //JDBC EXECUTION HELPER (Catches duplicate student-section enrollments cleanly)
+    private static String runUpdate(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             for (int i = 0; i < params.length; i++) {
                 ps.setObject(i + 1, params[i]);
             }
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0 ? null : "No enrollment record was saved.";
+        } catch (SQLIntegrityConstraintViolationException e) {
+            return "This student is already enrolled in the selected section.";
         } catch (SQLException e) {
-            System.out.println("Enrollment SQL error: " + e.getMessage());
-            return false;
+            return "Database error: " + e.getMessage();
         }
     }
 
