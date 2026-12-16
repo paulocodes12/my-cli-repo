@@ -1,7 +1,8 @@
 package model;
 
-//IMPORTS (Database connection helper and JDBC SQL classes)
+//IMPORTS (Database connection helper, Password hashing utility, and JDBC SQL classes)
 import dao.DBConnection;
+import dao.PasswordUtil;
 import java.sql.*;
 
 // Base superclass representing any system user (inherited by Student)
@@ -24,7 +25,7 @@ public class User {
     }
 
     //AUTHENTICATION & SESSION METHODS (UML: +login(), +logout())
-    // Validates credentials against the MySQL users table and loads user session data
+    // Fetches user by username and verifies the PBKDF2 password hash in Java
     public boolean login(String username, String password) {
         String sql = "SELECT user_id, username, password, role FROM users WHERE username = ? LIMIT 1";
         try (Connection conn = DBConnection.getConnection();
@@ -35,7 +36,7 @@ public class User {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedHash = rs.getString("password");
-                    if (dao.PasswordUtil.verifyPassword(password, storedHash)) {
+                    if (PasswordUtil.verifyPassword(password, storedHash)) {
                         this.userID = rs.getInt("user_id");
                         this.username = rs.getString("username");
                         this.password = storedHash;
