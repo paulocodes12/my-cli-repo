@@ -1,15 +1,41 @@
 package dao;
 
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
+import javax.swing.JOptionPane;
 
 public class DBConnection {
-    private static final String URL = "jdbc:mysql://localhost:3306/enrollment_db";
-    private static final String USER = "root";
-    private static final String PASSWORD = "";
+    private static final String CONFIG_FILE = "db.properties";
+    private static String url;
+    private static String user;
+    private static String password;
+
+    static {
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(CONFIG_FILE)) {
+            props.load(fis);
+            url = props.getProperty("db.url", "jdbc:mysql://localhost:3306/enrollment_db");
+            user = props.getProperty("db.user", "root");
+            password = props.getProperty("db.password", "");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                null,
+                "Missing 'db.properties' in the project root folder.\n"
+                + "Copy 'db.properties.example' to 'db.properties' and set your MySQL credentials.",
+                "Database Configuration Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        if (url == null) {
+            throw new SQLException("Database configuration was not loaded from " + CONFIG_FILE);
+        }
+        return DriverManager.getConnection(url, user, password);
     }
 }

@@ -1,3 +1,10 @@
-bin/
+# Local database credentials
+db.properties
+
+# Compiled Java classes and IDE build folders
 *.class
-.vscode/
+bin/
+out/
+build/
+dist/
+*.zip
