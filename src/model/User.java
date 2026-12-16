@@ -26,20 +26,22 @@ public class User {
     //AUTHENTICATION & SESSION METHODS (UML: +login(), +logout())
     // Validates credentials against the MySQL users table and loads user session data
     public boolean login(String username, String password) {
-        String sql = "SELECT user_id, username, password, role FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT user_id, username, password, role FROM users WHERE username = ? LIMIT 1";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, username);
-            ps.setString(2, password);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    this.userID = rs.getInt("user_id");
-                    this.username = rs.getString("username");
-                    this.password = rs.getString("password");
-                    this.role = rs.getString("role");
-                    return true;
+                    String storedHash = rs.getString("password");
+                    if (dao.PasswordUtil.verifyPassword(password, storedHash)) {
+                        this.userID = rs.getInt("user_id");
+                        this.username = rs.getString("username");
+                        this.password = storedHash;
+                        this.role = rs.getString("role");
+                        return true;
+                    }
                 }
             }
         } catch (SQLException e) {

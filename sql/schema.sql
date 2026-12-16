@@ -5,7 +5,7 @@ USE enrollment_db;
 CREATE TABLE IF NOT EXISTS users (
     user_id   INT AUTO_INCREMENT PRIMARY KEY,
     username  VARCHAR(50)  NOT NULL UNIQUE,
-    password  VARCHAR(100) NOT NULL,
+    password  VARCHAR(255) NOT NULL,
     role      VARCHAR(20)  NOT NULL      -- 'Administrator' or 'Enrollment Staff'
 );
 
@@ -48,5 +48,5 @@ CREATE TABLE IF NOT EXISTS enrollments (
 );
 
 INSERT IGNORE INTO users (username, password, role) VALUES
-('Admin1', '123', 'Enrollment Staff'),
-('Admin2', '123', 'Administrator');
+('Admin1', 'lChVhPvGQZnontDp3hvNvA==:rV7GfOERMMAcPSxPuxKDQzpk/PrQsjZeUwb3Rqi5t8A=', 'Enrollment Staff'),
+('Admin2', 'lChVhPvGQZnontDp3hvNvA==:rV7GfOERMMAcPSxPuxKDQzpk/PrQsjZeUwb3Rqi5t8A=', 'Administrator');
